@@ -29,7 +29,7 @@
   <div id="scene" aria-label="可交互的 3D 粒子圣诞树"></div><div class="grain"></div><div class="vignette"></div>
   <main class="app">
     <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">✳</span> WINTER STUDIO <span style="opacity:.48">/ 2025</span></div>
+      <div class="brand"><span class="brand-mark">✳</span> WINTER STUDIO <span style="opacity:.48">/ 2027</span></div>
       <div class="eyebrow">A little wonder, made of light</div>
       <h1 class="title">冬日<em>微光</em></h1>
       <p class="subtitle">让每一颗粒子，都成为冬夜里<br>为你亮起的一份小小心意。</p>
@@ -94,7 +94,7 @@ document.querySelector('#motion').addEventListener('click',e=>{autoRotate=!autoR
 document.querySelector('#snow').addEventListener('click',e=>{snowOn=!snowOn;snow.visible=snowOn;e.currentTarget.innerHTML=snowOn?'❄ &nbsp; 雪花：开启':'❄ &nbsp; 雪花：关闭';e.currentTarget.classList.toggle('selected',!snowOn)});
 document.querySelector('#surprise').addEventListener('click',()=>{const keys=Object.keys(palettes);applyPalette(keys[(keys.indexOf(current)+1+Math.floor(Math.random()*2))%keys.length]);for(const b of bulbs)b.userData.boost=1.6;showToast(messages[Math.floor(Math.random()*messages.length)])});
 document.querySelector('#reset').addEventListener('click',()=>{targetRot=0;targetTilt=0;fitScene()});document.querySelector('#fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
-let last=0;function animate(now){requestAnimationFrame(animate);const t=now*.001,dt=Math.min(.04,(now-last)*.001||.016);last=now;if(autoRotate&&!dragging)targetRot+=dt*.12;root.rotation.y+=(targetRot-root.rotation.y)*.045;root.rotation.x+=(targetTilt-root.rotation.x)*.045;star.rotation.y=t*.55;halo.rotation.z=-t*.22;bulbs.forEach((b,i)=>{const boost=b.userData.boost||0;b.material.opacity=.58+.4*(.5+.5*Math.sin(t*2.2+b.userData.phase))+boost*.18;b.scale.setScalar(1+Math.max(0,Math.sin(t*2.2+b.userData.phase))*.17+boost*.22);if(boost>0)b.userData.boost=Math.max(0,boost-dt*2)});const p=snowGeo.attributes.position.array;for(let i=0;i<snowCount;i++){const j=i*3;p[j+1]-=snowVel[i]*dt;p[j]+=.12*Math.sin(t*.7+i)*dt;if(p[j+1]<-.5){p[j+1]=9.5;p[j]=(seeded(i+Math.floor(t*12)+12000)-.5)*17;}}snowGeo.attributes.position.needsUpdate=true;renderer.render(scene,camera)}requestAnimationFrame(animate);
+let last=0;function animate(now){requestAnimationFrame(animate);const t=now*.001,dt=Math.min(.04,(now-last)*.001||.016);last=now;if(autoRotate&&!dragging)targetRot+=dt*.24;root.rotation.y+=(targetRot-root.rotation.y)*.045;root.rotation.x+=(targetTilt-root.rotation.x)*.045;star.rotation.y=t*.55;halo.rotation.z=-t*.22;bulbs.forEach((b,i)=>{const boost=b.userData.boost||0;b.material.opacity=.58+.4*(.5+.5*Math.sin(t*2.2+b.userData.phase))+boost*.18;b.scale.setScalar(1+Math.max(0,Math.sin(t*2.2+b.userData.phase))*.17+boost*.22);if(boost>0)b.userData.boost=Math.max(0,boost-dt*2)});const p=snowGeo.attributes.position.array;for(let i=0;i<snowCount;i++){const j=i*3;p[j+1]-=snowVel[i]*dt;p[j]+=.12*Math.sin(t*.7+i)*dt;if(p[j+1]<-.5){p[j+1]=9.5;p[j]=(seeded(i+Math.floor(t*12)+12000)-.5)*17;}}snowGeo.attributes.position.needsUpdate=true;renderer.render(scene,camera)}requestAnimationFrame(animate);
 </script>
 </body>
 </html>
