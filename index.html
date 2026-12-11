@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07100f" />
+  <title>冬日微光 · 3D 粒子圣诞树</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600&display=swap');
+    :root{color-scheme:dark;--bg:#07100f;--panel:#101a18;--muted:#8a9a91;--text:#f3f0e7;--gold:#d9bc7c;--line:rgba(223,231,215,.11);--green:#9bbd9f}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'DM Sans','Noto Serif SC',sans-serif}button{font:inherit;color:inherit;border:0;cursor:pointer}
+    #scene{position:fixed;inset:0;z-index:0}#scene canvas{display:block;width:100%;height:100%}
+    .grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.12;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E")}
+    .vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 54% 49%,transparent 15%,rgba(4,10,9,.15) 55%,rgba(4,9,8,.78) 100%)}
+    .app{position:relative;z-index:2;display:grid;grid-template-columns: minmax(300px,360px) 1fr;min-height:100vh;pointer-events:none}.sidebar{pointer-events:auto;padding:38px 32px 26px;display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(7,16,15,.93),rgba(7,16,15,.74) 76%,transparent);}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--gold);font-size:11px;letter-spacing:.2em;text-transform:uppercase}.brand-mark{width:26px;height:26px;border:1px solid rgba(217,188,124,.55);border-radius:50%;display:grid;place-items:center;font-size:14px;line-height:1}
+    .eyebrow{font-size:10px;letter-spacing:.24em;color:#aab8a8;text-transform:uppercase;margin:68px 0 14px}.title{font:500 clamp(39px,4vw,52px)/1.12 'Noto Serif SC',serif;letter-spacing:.04em;margin:0;color:#f2eee2}.title em{font-style:normal;color:var(--gold)}.subtitle{font-size:13px;color:#a7b1a8;line-height:1.9;margin:18px 0 0;max-width:265px}
+    .rule{width:34px;height:1px;background:var(--gold);opacity:.7;margin:29px 0 25px}.section-label{font-size:10px;letter-spacing:.18em;color:#98a69b;text-transform:uppercase;margin-bottom:14px}
+    .palette{display:flex;gap:10px;margin-bottom:31px}.swatch{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.16);position:relative;transition:transform .2s,box-shadow .2s}.swatch:hover{transform:translateY(-2px)}.swatch.active{box-shadow:0 0 0 2px #07100f,0 0 0 3px var(--gold)}.swatch[data-theme="classic"]{background:linear-gradient(135deg,#2e7450 0 48%,#d6b56e 49% 66%,#9e3940 67%)}.swatch[data-theme="ice"]{background:linear-gradient(135deg,#9ecbd0 0 48%,#e8f1ed 49% 66%,#7593bb 67%)}.swatch[data-theme="berry"]{background:linear-gradient(135deg,#813d4d 0 48%,#dfbb78 49% 66%,#314e3e 67%)}
+    .actions{display:grid;gap:10px}.primary{height:47px;background:#d8bd83;color:#192019;border-radius:3px;font-size:12px;font-weight:700;letter-spacing:.08em;transition:filter .2s,transform .2s}.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}.secondary-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.secondary{height:41px;background:rgba(230,236,225,.055);border:1px solid var(--line);border-radius:3px;color:#d1d8ce;font-size:11px;letter-spacing:.04em;transition:background .2s}.secondary:hover,.secondary.selected{background:rgba(230,236,225,.12)}.hint{font-size:10px;color:#819087;margin-top:15px;line-height:1.7}
+    .footer{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.16em;color:#68776d}.live{display:flex;align-items:center;gap:7px}.dot{width:5px;height:5px;border-radius:50%;background:#a1c69b;box-shadow:0 0 8px #a1c69b}
+    .topbar{position:fixed;z-index:3;right:34px;top:30px;display:flex;align-items:center;gap:10px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:rgba(8,17,15,.45);color:#c5d0c4;font-size:15px;backdrop-filter:blur(8px);transition:background .2s}.icon-btn:hover{background:rgba(230,236,225,.13)}
+    .caption{position:fixed;z-index:2;right:38px;bottom:30px;color:#829187;font-size:10px;letter-spacing:.1em;pointer-events:none}.caption span{color:#bec8b9}.toast{position:fixed;z-index:5;left:50%;bottom:35px;transform:translate(-50%,12px);padding:10px 16px;border:1px solid var(--line);background:rgba(16,26,24,.92);color:#dfe7db;font-size:11px;letter-spacing:.04em;opacity:0;transition:all .3s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:700px){.app{display:block}.sidebar{padding:24px 22px 22px;min-height:100vh;background:linear-gradient(180deg,rgba(7,16,15,.88),rgba(7,16,15,.65) 36%,transparent 68%,rgba(7,16,15,.75));}.brand{font-size:9px}.eyebrow{margin:32px 0 9px}.title{font-size:39px}.subtitle{font-size:11px;max-width:230px;margin-top:10px}.rule{margin:18px 0 16px}.palette{margin-bottom:18px}.section-label{margin-bottom:10px}.swatch{width:29px;height:29px}.actions{max-width:280px;gap:7px}.primary{height:42px}.secondary{height:36px}.hint{margin-top:9px;max-width:270px;font-size:9px}.footer{position:absolute;bottom:20px;left:22px;right:22px}.topbar{right:16px;top:16px}.icon-btn{width:34px;height:34px}.caption{display:none}}
+  </style>
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+  <div id="scene" aria-label="可交互的 3D 粒子圣诞树"></div><div class="grain"></div><div class="vignette"></div>
+  <main class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">✳</span> WINTER STUDIO <span style="opacity:.48">/ 2025</span></div>
+      <div class="eyebrow">A little wonder, made of light</div>
+      <h1 class="title">冬日<em>微光</em></h1>
+      <p class="subtitle">让每一颗粒子，都成为冬夜里<br>为你亮起的一份小小心意。</p>
+      <div class="rule"></div>
+      <div class="section-label">选择一抹节日色彩 &nbsp; / &nbsp; PALETTE</div>
+      <div class="palette" role="group" aria-label="圣诞树配色">
+        <button class="swatch active" data-theme="classic" aria-label="经典松绿" title="经典松绿"></button>
+        <button class="swatch" data-theme="ice" aria-label="冰雪蓝" title="冰雪蓝"></button>
+        <button class="swatch" data-theme="berry" aria-label="莓果红" title="莓果红"></button>
+      </div>
+      <div class="actions">
+        <button class="primary" id="surprise">✧ &nbsp; 点亮一份惊喜</button>
+        <div class="secondary-row"><button class="secondary" id="motion">❚❚ &nbsp; 暂停旋转</button><button class="secondary" id="snow">❄ &nbsp; 雪花：开启</button></div>
+      </div>
+      <p class="hint">拖动旋转 · 滚轮缩放<br>点击树上的灯火，收下一句祝福</p>
+      <div class="footer"><span>MADE OF TINY MOMENTS</span><span class="live"><i class="dot"></i> LIVE</span></div>
+    </aside>
+  </main>
+  <div class="topbar"><button class="icon-btn" id="reset" aria-label="重置视角" title="重置视角">↺</button><button class="icon-btn" id="fullscreen" aria-label="全屏" title="全屏">⛶</button></div>
+  <div class="caption"><span>DRAG TO ORBIT</span> &nbsp;·&nbsp; A TREE OF LIGHT</div><div class="toast" id="toast">愿你心有所爱，岁岁常欢愉。</div>
+<script type="module">
+import * as THREE from 'three';
+
+const host=document.querySelector('#scene');
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#07100f'); scene.fog=new THREE.FogExp2('#07100f',.038);
+const camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100); camera.position.set(-1.05,2.85,13.6); camera.lookAt(-1.05,2.75,0);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.22; host.appendChild(renderer.domElement);
+scene.add(new THREE.AmbientLight(0xa5c7b1,.62)); const key=new THREE.PointLight(0xffd89b,44,26);key.position.set(4,5,5);scene.add(key);const rim=new THREE.PointLight(0x54a995,32,22);rim.position.set(-5,2,-3);scene.add(rim);const topLight=new THREE.PointLight(0xffd378,25,11);topLight.position.set(0,4.5,1);scene.add(topLight);
+const root=new THREE.Group();scene.add(root); const tree=new THREE.Group();root.add(tree);
+const palettes={classic:{leaf:['#3f8b62','#28694d','#68a779','#b2c68b'],bulbs:['#f6d48c','#e57c69','#c8d8a4','#dce9d1'],wire:'#c7a86b',star:'#f6d58e'},ice:{leaf:['#75bac0','#588ca5','#afd9ce','#d3e6d5'],bulbs:['#e6f5e7','#90d9dd','#b5cafa','#ffe3a3'],wire:'#a4cbd0',star:'#d5f3ed'},berry:{leaf:['#954a59','#71384c','#ab6470','#b9a278'],bulbs:['#efca83','#e89a8b','#c0d5a0','#f4e6c4'],wire:'#d0a473',star:'#f1cb83'}};
+let current='classic'; const seeded=(n)=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+const leafMat=palettes.classic.leaf.map(c=>new THREE.MeshBasicMaterial({color:c}));
+// Dense volumetric foliage: thousands of tiny luminous points distributed inside a tapered cone.
+const foliageCount=5600, positions=new Float32Array(foliageCount*3), colors=new Float32Array(foliageCount*3), sizes=new Float32Array(foliageCount);
+const leafColors=palettes.classic.leaf.map(c=>new THREE.Color(c));
+for(let i=0;i<foliageCount;i++){const u=seeded(i+1),v=seeded(i+12000),w=seeded(i+23000);const y=.12+u*5.35;const maxR=(1-y/5.65)*1.75;const r=Math.sqrt(v)*maxR;const a=w*Math.PI*2;positions.set([Math.cos(a)*r,y,Math.sin(a)*r],i*3);const col=leafColors[Math.floor(seeded(i+42000)*leafColors.length)].clone().multiplyScalar(.62+seeded(i+53000)*.72);colors.set([col.r,col.g,col.b],i*3);sizes[i]=1.0+seeded(i+61000)*2.1;}
+const foliageGeo=new THREE.BufferGeometry();foliageGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));foliageGeo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+const foliageMat=new THREE.PointsMaterial({size:.038,vertexColors:true,transparent:true,opacity:.91,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});const foliage=new THREE.Points(foliageGeo,foliageMat);tree.add(foliage);
+// A finer spiral of lights wraps around the silhouette.
+const garlandPts=[];for(let i=0;i<=430;i++){const t=i/430,y=.18+t*5.25,r=(1-t)*1.77+.08,a=t*Math.PI*2*8;garlandPts.push(new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r));}
+const garlandGeo=new THREE.BufferGeometry().setFromPoints(garlandPts);const garland=new THREE.Line(garlandGeo,new THREE.LineBasicMaterial({color:palettes.classic.wire,transparent:true,opacity:.32}));tree.add(garland);
+const bulbs=[],bulbMats=[];for(let i=0;i<58;i++){const t=(i+.3)/58,y=.25+t*5.05,r=(1-t)*1.74+.10,a=t*Math.PI*2*8;const color=palettes.classic.bulbs[i%4];const mat=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.95});const bulb=new THREE.Mesh(new THREE.SphereGeometry(.047+(i%5)*.006,10,8),mat);bulb.position.set(Math.cos(a)*r,y,Math.sin(a)*r);bulb.userData={phase:seeded(i+77)*6.28,base:color};tree.add(bulb);bulbs.push(bulb);bulbMats.push(mat);}
+// A few spherical ornaments tucked into the branches.
+const ornaments=[];for(let i=0;i<13;i++){const t=.15+seeded(i+901)*.72,y=.25+t*5.05,r=(1-t)*1.64+.05,a=seeded(i+1281)*Math.PI*2;const colors=['#c98b68','#e2c17f','#a5b890'];const mesh=new THREE.Mesh(new THREE.SphereGeometry(.085+seeded(i+1900)*.035,16,12),new THREE.MeshStandardMaterial({color:colors[i%3],metalness:.55,roughness:.28,emissive:colors[i%3],emissiveIntensity:.16}));mesh.position.set(Math.cos(a)*r,y,Math.sin(a)*r);tree.add(mesh);ornaments.push(mesh);}
+const starShape=new THREE.Shape();for(let i=0;i<10;i++){const rad=i%2===0?.42:.19,ang=Math.PI/2+i*Math.PI/5;const x=Math.cos(ang)*rad,y=Math.sin(ang)*rad;if(i===0)starShape.moveTo(x,y);else starShape.lineTo(x,y);}starShape.closePath();const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape,{depth:.09,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.025}),new THREE.MeshStandardMaterial({color:'#f6d58e',metalness:.68,roughness:.2,emissive:'#f3c66d',emissiveIntensity:.55}));star.position.y=5.52;tree.add(star);
+const halo=new THREE.Mesh(new THREE.TorusGeometry(.53,.012,6,64),new THREE.MeshBasicMaterial({color:'#f4d591',transparent:true,opacity:.5}));halo.position.set(0,5.76,0);tree.add(halo);
+// Soft, sparkling snow in the foreground and background.
+const snowCount=850,snowPos=new Float32Array(snowCount*3),snowVel=[];for(let i=0;i<snowCount;i++){snowPos[i*3]=(seeded(i+2001)-.5)*17;snowPos[i*3+1]=seeded(i+3001)*10;snowPos[i*3+2]=(seeded(i+4001)-.5)*12;snowVel.push(.22+seeded(i+5001)*.55);}const snowGeo=new THREE.BufferGeometry();snowGeo.setAttribute('position',new THREE.BufferAttribute(snowPos,3));const snowMat=new THREE.PointsMaterial({color:'#e8eee3',size:.025,transparent:true,opacity:.62,depthWrite:false});const snow=new THREE.Points(snowGeo,snowMat);scene.add(snow);
+// A dim reflective ground plane and ring of light beneath the tree.
+const floor=new THREE.Mesh(new THREE.CircleGeometry(8,96),new THREE.MeshBasicMaterial({color:'#0b1713',transparent:true,opacity:.55}));floor.rotation.x=-Math.PI/2;floor.position.y=-.08;scene.add(floor);const baseRing=new THREE.Mesh(new THREE.TorusGeometry(1.75,.012,6,100),new THREE.MeshBasicMaterial({color:'#a9b989',transparent:true,opacity:.32}));baseRing.rotation.x=Math.PI/2;baseRing.position.y=-.04;scene.add(baseRing);
+// Subtle distant points give the night a little depth.
+const starsGeo=new THREE.BufferGeometry(),starPos=[];for(let i=0;i<220;i++)starPos.push((seeded(i+7001)-.5)*24,seeded(i+8001)*10-1,(seeded(i+9001)-.5)*16-5);starsGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPos,3));scene.add(new THREE.Points(starsGeo,new THREE.PointsMaterial({color:'#d2d9c7',size:.018,transparent:true,opacity:.55})));
+let autoRotate=true,snowOn=true,dragging=false,moved=false,prevX=0,prevY=0,toastTimer;let targetRot=0,targetTilt=0;
+renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;moved=false;prevX=e.clientX;prevY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)});renderer.domElement.addEventListener('pointermove',e=>{if(!dragging)return;if(Math.abs(e.clientX-prevX)+Math.abs(e.clientY-prevY)>5)moved=true;targetRot+=(e.clientX-prevX)*.006;targetTilt=Math.max(-.22,Math.min(.22,targetTilt+(e.clientY-prevY)*.0015));prevX=e.clientX;prevY=e.clientY});renderer.domElement.addEventListener('pointerup',()=>dragging=false);renderer.domElement.addEventListener('wheel',e=>{camera.position.z=Math.max(8.2,Math.min(17,camera.position.z+e.deltaY*.006))},{passive:true});
+const messages=['愿你心有所爱，岁岁常欢愉。','愿这个冬天，温暖与好事都如期而至。','把星光收进口袋，把快乐留在身边。','愿新一年的每一天，都有小小的闪光。','平安喜乐，万事胜意。','愿所有等待，最后都不负期待。'];const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();renderer.domElement.addEventListener('click',e=>{if(moved)return;pointer.x=e.clientX/innerWidth*2-1;pointer.y=-(e.clientY/innerHeight)*2+1;raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(bulbs.concat(ornaments));if(hit.length){showToast(messages[Math.floor(Math.random()*messages.length)]);const b=hit[0].object;if(b.material.emissive)b.material.emissiveIntensity=.9;setTimeout(()=>{if(b.material.emissive)b.material.emissiveIntensity=.16},900)}});
+function showToast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2400)}
+function applyPalette(name){current=name;const p=palettes[name];const c=p.leaf.map(x=>new THREE.Color(x));const arr=foliageGeo.attributes.color.array;for(let i=0;i<foliageCount;i++){const col=c[Math.floor(seeded(i+42000)*c.length)].clone().multiplyScalar(.62+seeded(i+53000)*.72);arr[i*3]=col.r;arr[i*3+1]=col.g;arr[i*3+2]=col.b;}foliageGeo.attributes.color.needsUpdate=true;garland.material.color.set(p.wire);bulbs.forEach((b,i)=>b.material.color.set(p.bulbs[i%4]));star.material.color.set(p.star);star.material.emissive.set(p.star);document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.theme===name));}
+document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>applyPalette(b.dataset.theme)));
+document.querySelector('#motion').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.innerHTML=autoRotate?'❚❚ &nbsp; 暂停旋转':'▶ &nbsp; 继续旋转';e.currentTarget.classList.toggle('selected',!autoRotate)});
+document.querySelector('#snow').addEventListener('click',e=>{snowOn=!snowOn;snow.visible=snowOn;e.currentTarget.innerHTML=snowOn?'❄ &nbsp; 雪花：开启':'❄ &nbsp; 雪花：关闭';e.currentTarget.classList.toggle('selected',!snowOn)});
+document.querySelector('#surprise').addEventListener('click',()=>{const keys=Object.keys(palettes);applyPalette(keys[(keys.indexOf(current)+1+Math.floor(Math.random()*2))%keys.length]);for(const b of bulbs)b.userData.boost=1.6;showToast(messages[Math.floor(Math.random()*messages.length)])});
+document.querySelector('#reset').addEventListener('click',()=>{targetRot=0;targetTilt=0;camera.position.set(-1.05,2.85,13.6);camera.lookAt(-1.05,2.75,0)});document.querySelector('#fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()});
+let last=0;function animate(now){requestAnimationFrame(animate);const t=now*.001,dt=Math.min(.04,(now-last)*.001||.016);last=now;if(autoRotate&&!dragging)targetRot+=dt*.12;root.rotation.y+=(targetRot-root.rotation.y)*.045;root.rotation.x+=(targetTilt-root.rotation.x)*.045;star.rotation.y=t*.55;halo.rotation.z=-t*.22;bulbs.forEach((b,i)=>{const boost=b.userData.boost||0;b.material.opacity=.58+.4*(.5+.5*Math.sin(t*2.2+b.userData.phase))+boost*.18;b.scale.setScalar(1+Math.max(0,Math.sin(t*2.2+b.userData.phase))*.17+boost*.22);if(boost>0)b.userData.boost=Math.max(0,boost-dt*2)});const p=snowGeo.attributes.position.array;for(let i=0;i<snowCount;i++){const j=i*3;p[j+1]-=snowVel[i]*dt;p[j]+=.12*Math.sin(t*.7+i)*dt;if(p[j+1]<-.5){p[j+1]=9.5;p[j]=(seeded(i+Math.floor(t*12)+12000)-.5)*17;}}snowGeo.attributes.position.needsUpdate=true;renderer.render(scene,camera)}requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.position.set(-1.05,2.85,innerWidth<700?15.5:13.6);camera.lookAt(-1.05,2.75,0);camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2))});
+</script>
+</body>
+</html>
