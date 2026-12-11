@@ -23,8 +23,9 @@ python -m http.server 8000
 
 ## 开源参考
 
-实现为原创代码，没有复制或打包以下仓库的代码；参考其 Three.js 圣诞树与粒子交互的创意方向。使用前请查阅各仓库自己的许可证：
+实现为原创代码，没有复制或打包以下仓库的代码或素材；参考了它们的 Three.js 圣诞树、粒子环绕与发光星体等视觉方向。参考仓库 `licwits/Threejs-ChristmasTree` 未发现 LICENSE 文件，因此仅参考创意，不复用其代码或模型。
 
+- [licwits/Threejs-ChristmasTree](https://github.com/licwits/Threejs-ChristmasTree)
 - [HairuFan/interactive-xmas-tree](https://github.com/HairuFan/interactive-xmas-tree)
 - [napkil/ChristmasTree3D](https://github.com/napkil/ChristmasTree3D)
 - [timotechnology/christmas-tree](https://github.com/timotechnology/christmas-tree)
